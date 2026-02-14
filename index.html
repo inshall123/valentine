@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be My Valentine?</title>
+  <style>
+    :root{
+      --bg1:#fff1f5;
+      --bg2:#f3f7ff;
+      --text:#1f2937;
+      --yes:#22c55e;
+      --no:#ef4444;
+      --card:#ffffffcc;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1000px 600px at 20% 20%, var(--bg2), transparent 60%),
+                  radial-gradient(1000px 600px at 80% 80%, var(--bg1), transparent 60%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+      color:var(--text);
+      overflow:hidden;
+      padding:24px;
+    }
+
+    .card{
+      width:min(520px, 100%);
+      background:var(--card);
+      backdrop-filter: blur(10px);
+      border:1px solid rgba(0,0,0,0.06);
+      border-radius:24px;
+      padding:28px 22px;
+      text-align:center;
+      box-shadow: 0 18px 60px rgba(0,0,0,0.10);
+      position:relative;
+    }
+
+    h1{
+      margin:0 0 10px;
+      font-size: clamp(24px, 4vw, 34px);
+      letter-spacing:-0.02em;
+    }
+
+    p{
+      margin:0 0 18px;
+      opacity:0.75;
+      font-size: 15px;
+    }
+
+    .buttons{
+      display:flex;
+      gap:14px;
+      justify-content:center;
+      margin-top:14px;
+      position:relative;
+      height:64px;
+    }
+
+    button{
+      border:0;
+      padding:14px 22px;
+      border-radius:14px;
+      font-size:16px;
+      cursor:pointer;
+      font-weight:700;
+      transition: transform .12s ease, filter .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      white-space:nowrap;
+    }
+    button:active{ transform: scale(0.98); }
+
+    #yesBtn{
+      background: var(--yes);
+      color:white;
+      box-shadow: 0 10px 24px rgba(34,197,94,.25);
+    }
+    #yesBtn:hover{ filter:brightness(1.05); }
+
+    #noBtn{
+      background: var(--no);
+      color:white;
+      box-shadow: 0 10px 24px rgba(239,68,68,.22);
+      position:absolute;
+      left: 52%;
+      top: 0;
+      transform: translateX(-50%);
+    }
+
+    .result{
+      display:none;
+      margin-top:18px;
+      padding:14px 14px;
+      border-radius:16px;
+      background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.25);
+      font-weight:700;
+    }
+
+    .hearts{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      border-radius:24px;
+    }
+
+    .heart{
+      position:absolute;
+      font-size:18px;
+      opacity:0.9;
+      animation: floatUp 2.4s ease-in forwards;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.08));
+    }
+
+    @keyframes floatUp{
+      0%{ transform: translateY(20px) scale(0.8); opacity:0; }
+      15%{ opacity:1; }
+      100%{ transform: translateY(-220px) scale(1.25); opacity:0; }
+    }
+
+    .footer{
+      margin-top:14px;
+      font-size:12px;
+      opacity:0.65;
+    }
+
+    /* ---- Gate (login) UI ---- */
+    .screen { display:none; }
+    .screen.active { display:block; }
+
+    .inputRow{
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      margin-top:10px;
+      flex-wrap:wrap;
+    }
+
+    input{
+      padding:13px 14px;
+      border-radius:14px;
+      border:1px solid rgba(0,0,0,0.10);
+      outline:none;
+      min-width:min(320px, 100%);
+      font-size:15px;
+      background: rgba(255,255,255,0.8);
+    }
+
+    .hint{
+      margin-top:8px;
+      font-size:12px;
+      opacity:0.7;
+    }
+
+    .error{
+      display:none;
+      margin-top:10px;
+      font-size:13px;
+      color:#b91c1c;
+      font-weight:700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ✅ Screen 1: Playful prompt -->
+  <div class="card screen active" id="gateScreen">
+    <h1>Restricted Area 😌🔒</h1>
+    <p>Enter your username to continue (sirf special log 😏)</p>
+
+    <div class="inputRow">
+      <input id="nameInput" type="text" placeholder="Type your name..." autocomplete="name" />
+      <button id="enterBtn">Enter 💌</button>
+    </div>
+
+    <div class="hint">Tip: apna real name likho 😭</div>
+    <div class="error" id="gateError">Name toh likho 😭</div>
+  </div>
+
+  <!-- ✅ Screen 2: Your original Valentine page -->
+  <div class="card screen" id="valentineScreen">
+    <div class="hearts" id="hearts"></div>
+
+    <h1 id="mainTitle">Kiya aap Inshall ki Valentine banogi?? 💘</h1>
+    <p>There is a correct answer… choose wisely 😌</p>
+
+    <div class="buttons" id="btnArea">
+      <button id="yesBtn">Yes 💚</button>
+      <button id="noBtn">No 😭</button>
+    </div>
+
+    <div class="result" id="result">YAYYYYY! Mujhe pata thaa!! 🥰💐</div>
+    <div class="footer">Tip: try clicking “No” 👀</div>
+  </div>
+
+  <script>
+    // ---- Gate logic ----
+    const gateScreen = document.getElementById("gateScreen");
+    const valentineScreen = document.getElementById("valentineScreen");
+    const nameInput = document.getElementById("nameInput");
+    const enterBtn = document.getElementById("enterBtn");
+    const gateError = document.getElementById("gateError");
+    const mainTitle = document.getElementById("mainTitle");
+
+    function enterSite() {
+      const name = (nameInput.value || "").trim();
+      if (!name) {
+        gateError.style.display = "block";
+        nameInput.focus();
+        return;
+      }
+      gateError.style.display = "none";
+
+      // Personalize title
+      mainTitle.textContent = `${name}, kiya aap Inshall ki Valentine banogi?? 💘`;
+
+      // Switch screens
+      gateScreen.classList.remove("active");
+      valentineScreen.classList.add("active");
+
+      // Make sure the No button has an initial position
+      moveNoButton();
+    }
+
+    enterBtn.addEventListener("click", enterSite);
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") enterSite();
+    });
+
+    // ---- Your original Valentine logic ----
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const btnArea = document.getElementById("btnArea");
+    const result = document.getElementById("result");
+    const hearts = document.getElementById("hearts");
+
+    function moveNoButton() {
+      // Only move when screen is visible (prevents weird measurements)
+      if (!valentineScreen.classList.contains("active")) return;
+
+      const areaRect = btnArea.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const padding = 6;
+      const maxX = areaRect.width - btnRect.width - padding;
+      const maxY = areaRect.height - btnRect.height - padding;
+
+      const x = Math.max(padding, Math.random() * maxX);
+      const y = Math.max(padding, Math.random() * maxY);
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+      noBtn.style.transform = `translateX(0)`;
+    }
+
+    noBtn.addEventListener("mouseenter", moveNoButton);
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+    yesBtn.addEventListener("click", () => {
+      result.style.display = "block";
+      burstHearts(18);
+    });
+
+    function burstHearts(count) {
+      const emojis = ["💗","💖","💘","💝","💕","💞"];
+      const cardRect = document.getElementById("valentineScreen").getBoundingClientRect();
+
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement("span");
+        span.className = "heart";
+        span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        span.style.left = `${Math.random() * (cardRect.width - 20)}px`;
+        span.style.bottom = `-10px`;
+        span.style.animationDelay = `${Math.random() * 0.25}s`;
+        hearts.appendChild(span);
+        setTimeout(() => span.remove(), 2600);
+      }
+    }
+
+    // Optional: auto-focus input on load
+    nameInput.focus();
+  </script>
+</body>
+</html>
